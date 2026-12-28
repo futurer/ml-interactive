@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast–Slow с нуля — 4 задачи, одна логика</title>
+<style>
+:root{--bg:#f6f7fa;--ink:#17243a;--muted:#52647a;--blue:#2459ba;--light:#eaf1ff;--green:#146b4a;--greenbg:#e3f5e9;--orange:#a65512;--orangebg:#fff0db;--line:#dce4ef;--code:#152237;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:#14253f;color:white;padding:55px 24px 48px}.wrap,main{max-width:980px;margin:auto}.eyebrow{font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#9bb8f2}h1{font-size:clamp(35px,6vw,57px);line-height:1.12;margin:14px 0 12px;letter-spacing:-1.6px}header p{max-width:790px;color:#d4e0f3;font-size:19px;margin:12px 0 0}.author{color:#a8bdd9;font-size:15px;margin-top:8px}nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;overflow:auto}nav .wrap{display:flex;align-items:center;gap:19px;white-space:nowrap;padding:13px 15px}nav a{font-size:14px;text-decoration:none;color:#33496a;font-weight:650}nav a:hover,a:hover{color:var(--blue)}main{padding:28px 16px 70px}section{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,36px);margin-bottom:25px;box-shadow:0 3px 12px #20335006}h2{font-size:clamp(25px,4vw,35px);line-height:1.2;letter-spacing:-.7px;margin:8px 0 15px}h3{font-size:21px;line-height:1.35;margin:26px 0 10px}p{margin:10px 0 15px}.kicker{color:var(--blue);font-size:13px;letter-spacing:1px;font-weight:750;text-transform:uppercase}.tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 10px;background:var(--greenbg);color:var(--green);font-weight:750;margin-right:8px}a{color:var(--blue)}.task{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:15px;margin-bottom:14px}.callout{border-left:4px solid var(--blue);background:var(--light);padding:14px 18px;border-radius:0 9px 9px 0;margin:18px 0}.callout strong{display:block;color:#19478f;margin-bottom:3px}.warn{background:var(--orangebg);border-color:#e0a35f}.warn strong{color:var(--orange)}.success{background:var(--greenbg);border-color:#45a57a}.success strong{color:var(--green)}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:20px 0}.flow div{flex:1;min-width:135px;padding:13px;background:var(--bg);border:1px solid var(--line);border-radius:9px;font-weight:650;line-height:1.45}.flow small{display:block;color:var(--muted);font-weight:400;font-size:13px}.arrow{align-self:center;color:#8da2bd}
+pre{margin:14px 0 18px;background:var(--code);color:#e0eafd;border-radius:10px;padding:18px 20px;overflow:auto;line-height:1.65;font:15px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p code,li code,td code,.callout code{font-size:.92em;background:#edf1f6;padding:2px 4px;border-radius:4px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0 18px}td,th{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f1f5fa;color:#374d6b;font-size:14px}td:first-child{font-weight:600}.complex{font-size:15px;color:var(--muted);margin:16px 0}.demo{border:1px solid #c9d8ee;background:#f8faff;border-radius:12px;padding:16px;margin:18px 0}.demohead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.demohead strong{font-size:16px}.counter{color:var(--muted);font-size:13px}.arrayline{display:flex;align-items:flex-start;gap:12px;margin:12px 0;overflow:auto}.arraylabel{width:90px;flex-shrink:0;font:600 14px/1.4 ui-monospace,monospace;padding-top:25px;color:var(--muted)}.cells{display:flex;gap:6px;min-width:max-content;align-items:stretch}.cell{width:49px;display:flex;flex-direction:column;align-items:center}.idx{font-size:12px;color:#73859a;height:19px}.value{width:45px;height:45px;display:grid;place-items:center;background:white;border:1.5px solid #c7d2e3;border-radius:8px;font-size:19px;font-weight:650}.accepted .value{background:#e2f5e9;border-color:#94c9ad;color:var(--green)}.waiting .value{border:1.7px solid #2459ba}.zero .value{background:#edf1f6;color:#6b7c8e}.tail .value{border-style:dashed;background:#f3f5f8;color:#8b96a7}.end .value{border-style:dashed;color:#8b96a7;background:transparent}.markers{display:flex;gap:2px;height:27px;align-items:flex-start;white-space:nowrap;font-size:10px;font-weight:750}.marker{padding:1px 5px;border-radius:4px}.slow{background:#d6e8ff;color:#194ca1}.fast{background:#ffdfb6;color:#9b4b10}.legend{font-size:13px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.action{padding:12px 14px;border:1px solid #d6e2f2;border-radius:8px;background:white;min-height:75px;font-size:15px}.action b{color:#223f6c}.buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}button{font:650 14px/1.4 inherit;font-family:inherit;font-size:14px;font-weight:650;padding:9px 12px;background:white;border:1px solid #cbd7e8;border-radius:7px;cursor:pointer;color:#27476f}button.primary{background:#2459ba;color:white;border-color:#2459ba}button:disabled{opacity:.42;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #91b9ff;outline-offset:3px}details{border:1px solid var(--line);border-radius:9px;padding:12px 15px;margin:14px 0;background:#fafbfd}summary{cursor:pointer;font-weight:650}details p{margin-bottom:0}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.split>div{border:1px solid var(--line);background:#fafbfd;border-radius:10px;padding:15px}.split h4{margin:0 0 6px;font-size:16px}.mono{font-family:ui-monospace,monospace;font-size:15px}footer{max-width:960px;margin:0 auto 36px;padding:0 17px;font-size:13px;color:var(--muted)}ul{padding-left:22px}li{margin:5px 0}@media(max-width:600px){.split{grid-template-columns:1fr}.arraylabel{width:65px;font-size:12px}.cell{width:42px}.value{width:38px;height:40px;font-size:17px}.arrow{display:none}.flow div{min-width:44%}nav .wrap{gap:14px}.markers{font-size:9px}.marker{padding:1px 3px}}@media print{nav,.buttons{display:none}section{break-inside:avoid;box-shadow:none}body{background:white}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Алгоритмы · Python · от простого к сложному</div><h1>Fast–Slow с нуля</h1><div class="author">Автор: Максим Иванченко</div><p>Четыре задачи, одна логика: один указатель читает, второй фиксирует прогресс. Понимаем, что делает перебор лишнего, и устраняем эту работу.</p></div></header>
+<nav aria-label="Содержание"><div class="wrap"><a href="#base">Общий метод</a><a href="#subseq">0. Subsequence</a><a href="#remove">1. Remove Element</a><a href="#duplicates">2. Duplicates</a><a href="#zeros">3. Move Zeroes</a><a href="#map">Итоговая карта</a></div></nav>
+<main>
+<section id="base"><div class="kicker">Фундамент</div><h2>Один проходит всё. Второй — только нужное.</h2>
+<p>Рассмотрим массив. Нам нужно либо найти элементы в заданном порядке, либо оставить только подходящие элементы, не возвращаясь назад и не создавая новый массив.</p>
+<div class="flow"><div>Проблема<small>Выбрать нужные элементы</small></div><span class="arrow">→</span><div>Брутфорс<small>Повторные поиски, сдвиги или новый массив</small></div><span class="arrow">→</span><div>Что лишнее?<small>Заново ищем или перестраиваем результат</small></div><span class="arrow">→</span><div>Fast–Slow<small>Один проход, прогресс на лету</small></div></div>
+<div class="split"><div><h4><span class="marker fast">FAST</span> Что проверяем?</h4>Указатель перебора. На каждом шаге проверяет очередной элемент исходной последовательности.</div><div><h4><span class="marker slow">SLOW</span> Как далеко продвинулись?</h4>Указатель результата: сколько уже совпало или сколько элементов уже оставили.</div></div>
+<div class="callout"><strong>Общий метод для этой группы задач</strong>Fast двигается на каждом шаге. Slow двигается только когда условие выполнено. Они идут в одну сторону, но не обязательно с одной скоростью.</div>
+<p>Это не скользящее окно. Не требуется, чтобы искомые элементы шли подряд, чтобы расстояние между указателями было фиксированным или чтобы оба указателя вообще находились в одном массиве.</p>
+<h3>Как не выйти за границы?</h3>
+<ul><li>Fast перебираем через <code>for fast in range(len(nums))</code> — читаем только существующие позиции.</li><li>Slow удобно понимать как <b>первое свободное место</b> (и одновременно количество готовых элементов). Готовая часть — <code>nums[:slow]</code>.</li><li>Slow может стать равен длине массива. Это нормальное состояние завершения, но читать <code>nums[slow]</code> после этого нельзя.</li></ul>
+</section>
+<section id="subseq"><div class="kicker">00 · Slow — прогресс поиска</div><h2>Is Subsequence</h2><div class="task"><span class="tag">Easy</span><a href="https://leetcode.com/problems/is-subsequence/" target="_blank" rel="noopener">392. Is Subsequence ↗</a></div>
+<p>Есть маленькая строка <code>s = "ace"</code> и большая <code>t = "abcde"</code>. Можно ли найти все буквы маленькой строки в большой, сохраняя порядок? Ответ: да — <b>a, c, e</b>.</p>
+<div class="callout"><strong>Подпоследовательность ≠ подстрока!</strong>Элементы не обязаны быть рядом. Длина искомой последовательности равна len(s), но промежуток между первым и последним найденным символом может быть любым. Никакого фиксированного окна нет.</div>
+<h3>Брутфорс: пробуем варианты</h3>
+<p>Можно перечислять наборы из len(s) позиций большой строки, а затем проверять, какой из них совпадает с маленькой. Но зачем перебирать варианты? Если нашли нужную букву, выгодно взять самое раннее её появление: дальше останется максимум места для остальных букв.</p>
+<h3>Оптимизация: не возвращаемся назад</h3>
+<p>Slow показывает, какую букву <code>s</code> ещё ищем. Fast — какую букву <code>t</code> проверяем сейчас.</p>
+<ul><li>Совпали → продвигаем оба указателя.</li><li>Не совпали → продвигаем только Fast.</li><li>Нашли все буквы маленькой строки → успех.</li></ul>
+<div class="demo" id="demo-subseq"></div>
+<pre><code>def isSubsequence(s, t):
+    slow = 0
+
+    for ch in t:
+        if slow == len(s):
+            return True
+
+        if s[slow] == ch:
+            slow += 1
+
+    return slow == len(s)</code></pre>
+<div class="callout success"><strong>Инвариант</strong>После обработки первых fast символов t указатель slow равен длине уже найденного префикса s. Берём самое раннее возможное совпадение, не теряя ни одного потенциального решения.</div>
+<div class="callout warn"><strong>Граница: slow == len(s)</strong>Если s пустая или мы нашли последнюю букву раньше конца t, читать s[slow] нельзя. Поэтому сначала проверяем длину, потом читаем символ. Если обе строки пусты, финальная проверка тоже вернёт True.</div>
+<p class="complex">Время: O(n), где n = len(t), в худшем случае. Дополнительная память: O(1).</p>
+<details><summary>Проверка понимания: s = "ac", t = "ca". Найдём обе буквы?</summary><p>Нет. Сначала пропустим c, потом найдём a. Но после a больше нет c. Это задача про порядок, не просто про наличие элементов.</p></details>
+</section>
+<section id="remove"><div class="kicker">01 · Slow — место записи</div><h2>Remove Element</h2><div class="task"><span class="tag">Easy</span><a href="https://leetcode.com/problems/remove-element/" target="_blank" rel="noopener">27. Remove Element ↗</a></div>
+<p>Массив <code>[3, 2, 2, 3, 4]</code>, val = 3. Удаляем все тройки. Нужно получить первые k элементов <code>[2, 2, 4]</code> и вернуть k = 3. Физически сокращать список не надо; элементы после k не важны.</p>
+<h3>Брутфорс: удалять на лету</h3><p>Можно удалять каждую тройку, сдвигая хвост влево. Но удаление из середины массива может занимать O(n), и после него легко пропустить следующий элемент.</p>
+<pre><code>i = 0
+while i &lt; len(nums):
+    if nums[i] == val:
+        nums.pop(i)  # сдвигает оставшиеся
+    else:
+        i += 1</code></pre>
+<p>Можно создать новый список подходящих чисел — это O(n) времени, но O(n) дополнительной памяти. Хотим сохранить результат в самом исходном массиве.</p>
+<h3>Что изменилось по сравнению с 392?</h3><p>Раньше Slow показывал, сколько нужных букв нашли. Теперь он показывает, сколько подходящих чисел оставили и <b>куда писать следующее</b>.</p>
+<div class="demo" id="demo-remove"></div>
+<pre><code>def removeElement(nums, val):
+    slow = 0
+
+    for fast in range(len(nums)):
+        if nums[fast] != val:
+            nums[slow] = nums[fast]
+            slow += 1
+
+    return slow</code></pre>
+<div class="callout success"><strong>Инвариант</strong>nums[:slow] — правильный результат для уже прочитанной части; slow — следующее свободное место; fast — очередной кандидат. Всегда slow ≤ fast перед проверкой, поэтому запись не затирает ещё не обработанные элементы.</div>
+<h3>Почему сначала записываем, потом +1?</h3><p>Slow = 0 — первая свободная позиция. Если сначала прибавить 1, пропустим индекс 0, а когда все элементы подходят, выйдем за пределы. Правильный порядок: записали → увеличили → вернули slow.</p>
+<div class="tablewrap"><table><thead><tr><th>Вход</th><th>Результат</th><th>Возвращаем</th></tr></thead><tbody><tr><td>[]</td><td>[]</td><td>0</td></tr><tr><td>[3, 3], val=3</td><td>[]</td><td>0</td></tr><tr><td>[1, 2], val=3</td><td>[1, 2]</td><td>2, индекс 2 не читаем</td></tr></tbody></table></div>
+<p>Это же решение подходит, чтобы оставить только положительные, только отрицательные, только ненулевые и любые другие элементы. Меняется лишь условие.</p>
+<p class="complex">Время: O(n) вместо O(n²) при повторных сдвигах. Дополнительная память: O(1).</p>
+<details><summary>Проверка: надо ли делать fast += 1 при удалении?</summary><p>Нет, если используем for: он уже переходит к следующей позиции. Slow при неподходящем элементе не двигается.</p></details>
+</section>
+<section id="duplicates"><div class="kicker">02 · Усложняем условие записи</div><h2>Remove Duplicates from Sorted Array</h2><div class="task"><span class="tag">Easy</span><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" target="_blank" rel="noopener">26. Remove Duplicates from Sorted Array ↗</a></div>
+<p>Есть отсортированный массив <code>[1, 1, 2, 2, 3]</code>. Нужно оставить по одному числу каждого значения. Ответ: k = 3, первые три позиции — <code>[1, 2, 3]</code>.</p>
+<h3>Где ломается старое условие?</h3><p>В Remove Element заранее было известно, что удалять: val. Теперь число 2 может быть и хорошим, и плохим. Первую двойку оставляем, вторую — пропускаем. Нужно сравнивать с последним сохранённым элементом.</p>
+<div class="callout"><strong>Почему важна сортировка?</strong>Все одинаковые значения идут рядом. Поэтому достаточно знать последнее уже сохранённое число: если новое число от него отличается, таких чисел в готовой части ещё не было.</div>
+<div class="demo" id="demo-duplicates"></div>
+<h3>Способ 1. Slow — следующее свободное место</h3>
+<pre><code>def removeDuplicates(nums):
+    slow = 0
+
+    for fast in range(len(nums)):
+        if slow == 0 or nums[fast] != nums[slow - 1]:
+            nums[slow] = nums[fast]
+            slow += 1
+
+    return slow</code></pre>
+<p><code>slow == 0</code> — ещё ничего не записали. Первая часть условия истинна, поэтому Python не вычисляет вторую (короткое замыкание). Не обращаемся к несуществующему последнему сохранённому элементу.</p>
+<div class="callout success"><strong>Инвариант тот же, что в 27</strong>nums[:slow] — готовая часть без дублей. Просто теперь для решения, писать или нет, смотрим на её последний элемент: nums[slow - 1].</div>
+<h3>Способ 2. Slow — последнее записанное число</h3>
+<p>Можно выбрать другую трактовку указателя, как в первоначальной идее: Slow находится на последнем уникальном элементе. Тогда нужно изменить инициализацию, запись и возврат.</p>
+<pre><code>def removeDuplicates(nums):
+    if not nums:
+        return 0
+
+    slow = 0  # первый элемент уже оставили
+    for fast in range(1, len(nums)):
+        if nums[fast] != nums[slow]:
+            slow += 1
+            nums[slow] = nums[fast]
+
+    return slow + 1</code></pre>
+<div class="tablewrap"><table><thead><tr><th>Что обозначает Slow?</th><th>С чем сравнить</th><th>Куда писать</th><th>Что вернуть</th></tr></thead><tbody><tr><td>Следующее свободное место</td><td>nums[slow − 1], если slow &gt; 0</td><td>nums[slow], потом +1</td><td>slow</td></tr><tr><td>Последний записанный индекс</td><td>nums[slow]</td><td>slow + 1</td><td>slow + 1 (если массив не пуст)</td></tr></tbody></table></div>
+<div class="callout warn"><strong>Не делаем slow = fast!</strong>Например, [1, 1, 1, 2]. При fast = 3 новую двойку надо записать в индекс 1, а не в индекс 3. Slow обозначает результат, а Fast — исходную позицию. Их значения не обязаны совпадать.</div>
+<p class="complex">Время: O(n). Дополнительная память: O(1).</p>
+<details><summary>Где ломается решение на неотсортированном массиве [1, 2, 1]?</summary><p>Последняя единица отличается от двойки, и мы ошибочно запишем её. Понадобится другой подход, например set для проверки всех уже встреченных значений, с дополнительной памятью.</p></details>
+</section>
+<section id="zeros"><div class="kicker">03 · Сохраняем весь массив и порядок</div><h2>Move Zeroes</h2><div class="task"><span class="tag">Easy</span><a href="https://leetcode.com/problems/move-zeroes/" target="_blank" rel="noopener">283. Move Zeroes ↗</a></div>
+<p>Массив <code>[0, 1, 0, 3, 12]</code>. Нужно получить <code>[1, 3, 12, 0, 0]</code>. Нули идут в конец, а относительный порядок ненулевых элементов <b>обязан сохраниться</b>.</p>
+<h3>Идея Left–Right: почему хочется идти с двух сторон?</h3>
+<p>Left ищет слева ноль, Right ищет справа ненулевой элемент. Меняем их местами. Получается инвариант: слева от Left всё ненулевое, справа от Right все нули. Для задачи «сгруппировать нули справа, порядок не важен» это работает.</p>
+<div class="demo" id="demo-lr"></div>
+<div class="callout warn"><strong>Где ломается Left–Right?</strong>Можем получить [12, 1, 3, 0, 0] вместо [1, 3, 12, 0, 0]. Разделение правильное, но порядок сломан. Это другое условие задачи! В палиндроме проверяем симметричные пары, а тут указатели ищут нарушителей разбиения.</div>
+<h3>Способ 1. Это почти Remove Element</h3><p>Мы уже знаем, как оставить все ненулевые элементы в исходном порядке. Но теперь хвост важен: нужно заполнить его нулями.</p>
+<pre><code>def moveZeroes(nums):
+    slow = 0
+
+    for fast in range(len(nums)):
+        if nums[fast] != 0:
+            nums[slow] = nums[fast]
+            slow += 1
+
+    for i in range(slow, len(nums)):
+        nums[i] = 0</code></pre>
+<p>Два последовательных прохода всё равно O(n), а память O(1). Первая часть — буквально решение предыдущей задачи 27.</p>
+<h3>Способ 2. Перемещаем нули на лету</h3><p>Вместо копирования подходящего элемента меняем местами <code>nums[slow]</code> и <code>nums[fast]</code>. Если индексы разные, то slow указывает на первый ноль из уже обработанных.</p>
+<div class="demo" id="demo-zeros"></div>
+<pre><code>def moveZeroes(nums):
+    slow = 0
+
+    for fast in range(len(nums)):
+        if nums[fast] != 0:
+            if slow != fast:
+                nums[slow], nums[fast] = nums[fast], nums[slow]
+            slow += 1</code></pre>
+<div class="callout success"><strong>Инвариант стал сильнее</strong>До Slow находятся ненулевые элементы в правильном порядке. Между Slow и Fast (не включая Fast) — только нули. Fast идёт слева направо, поэтому новые числа попадают в результат в исходном порядке.</div>
+<p>Если slow == fast, нулей в обработанной части нет и менять элемент с самим собой не нужно. Но Slow всё равно увеличиваем: ещё один элемент готов.</p>
+<p class="complex">Время: O(n). Дополнительная память: O(1). Один проход без отдельной дозаписи хвоста.</p>
+<details><summary>Проверка: [0, 0, 1, 2] — что получится?</summary><p>Fast пропустит два нуля. Затем поменяет 1 с нулём по индексу 0, а 2 — с нулём по индексу 1. Итог [1, 2, 0, 0].</p></details>
+</section>
+<section id="map"><div class="kicker">Итоги</div><h2>Как мыслить на собеседовании</h2><p>Каждая новая задача — маленькое изменение предыдущей.</p>
+<div class="tablewrap"><table><thead><tr><th>Задача</th><th>Slow</th><th>Когда двигаем Slow?</th><th>Что нового?</th></tr></thead><tbody><tr><td>392. Subsequence</td><td>Следующий искомый символ</td><td>Совпали символы</td><td>Фиксируем прогресс</td></tr><tr><td>27. Remove Element</td><td>Куда писать</td><td>Элемент подходит</td><td>Пишем на лету</td></tr><tr><td>26. Remove Duplicates</td><td>Куда писать</td><td>Не равен последнему сохранённому</td><td>Условие зависит от результата</td></tr><tr><td>283. Move Zeroes</td><td>Первое свободное место / первый ноль</td><td>Элемент ненулевой</td><td>Сохраняем также хвост и порядок</td></tr></tbody></table></div>
+<h3>Минимальный шаблон для 27, 26, 283</h3>
+<pre><code>slow = 0
+for fast in range(len(nums)):
+    if подходит(nums[fast]):  # условие зависит от задачи
+        # записать или обменять по индексам slow и fast
+        slow += 1
+
+# slow = число готовых элементов</code></pre>
+<div class="callout"><strong>Главный вопрос: что значит каждый указатель?</strong>Не запоминай, где делать +1. Сначала реши, что находится до Slow, что мы проверяем с Fast и какое условие позволяет расширить готовую часть. Тогда и условие выхода, и позиции записи следуют из определения.</div>
+<p><b>Граница метода:</b> здесь Fast–Slow — два указателя одного направления с условным продвижением Slow. Это не фиксированная длина окна и не алгоритм Флойда для цикла (там один указатель обычно движется на два шага, другой — на один). Когда порядок не важен, может подойти Left–Right; когда нужна непрерывная подстрока или подмассив — рассматриваем Sliding Window.</p>
+</section>
+</main><footer>© 2026 Максим Иванченко. Все права защищены.<br>Авторский подход: от простейшего решения и поиска лишней работы — к последовательной оптимизации и пониманию границ применимости каждого алгоритма.</footer>
+<script>
+"use strict";
+const clone=a=>a.slice();
+function subseq(s,t){
+ let k=0,steps=[];
+ for(let f=0;f<t.length && k<s.length;f++){
+  const yes=s[k]===t[f];steps.push({rows:[{label:'s',a:[...s],slow:k,good:k},{label:'t',a:[...t],fast:f}],msg:yes?'Совпадение: '+t[f]+'. Двигаем Slow и Fast.':'Не совпало: ищем '+s[k]+', а видим '+t[f]+'. Двигаем только Fast.'});
+  if(yes)k++;
+ }
+ steps.push({rows:[{label:'s',a:[...s],slow:k,good:k},{label:'t',a:[...t]}],msg:k===s.length?'Все символы s найдены. Ответ: True.':'Большая строка закончилась раньше. Ответ: False.'});
+ return steps;
+}
+function writeTrace(a,mode,val){
+ const steps=[];let k=0;
+ for(let f=0;f<a.length;f++){
+  let x=a[f],yes=mode==='duplicates'? k===0||x!==a[k-1]:mode==='remove'? x!==val:x!==0;
+  let msg;
+  if(mode==='duplicates')msg=yes?(k===0?'Первое число: записываем '+x+'.':'Новое число '+x+' ≠ '+a[k-1]+'. Записываем в индекс '+k+'.'):'Дубль: '+x+' == '+a[k-1]+'. Slow не двигается.';
+  else if(mode==='remove')msg=yes?'Подходит '+x+'. Записываем в индекс '+k+' и увеличиваем Slow.':'Элемент '+x+' равен '+val+'. Пропускаем, Slow остаётся.';
+  else msg=yes?(k===f?'Число уже на правильном месте. Увеличиваем Slow.':'Меняем '+a[k]+' и '+x+' местами. Увеличиваем Slow.'):'Видим ноль. Slow остаётся, Fast идёт дальше.';
+  steps.push({rows:[{label:'nums',a:clone(a),slow:k,fast:f,good:k,zerosFrom:mode==='zeros'?k:null,zerosTo:mode==='zeros'?f:null}],msg});
+  if(yes){if(mode==='zeros'){[a[k],a[f]]=[a[f],a[k]];}else a[k]=a[f];k++;}
+ }
+ steps.push({rows:[{label:'nums',a:clone(a),slow:k,good:k,tail:mode!=='zeros'?k:null,zerosFrom:mode==='zeros'?k:null,zerosTo:mode==='zeros'?a.length:null}],msg:mode==='zeros'?'Готово: ['+a.join(', ')+']. Порядок ненулевых чисел сохранён.':'Готово: первые '+k+' элементов ['+a.slice(0,k).join(', ')+']. Возвращаем '+k+'. Хвост не важен.'});
+ return steps;
+}
+function lrTrace(a){
+ let l=0,r=a.length-1,steps=[];
+ while(l<=r){
+  let msg,action;
+  if(a[l]!==0){msg='Слева '+a[l]+' — ненулевой. Left → вправо.';action=()=>l++;}
+  else if(a[r]===0){msg='Справа ноль — уже на месте. Right → влево.';action=()=>r--;}
+  else{msg='Слева ноль, справа '+a[r]+'. Меняем и сужаем диапазон.';action=()=>{[a[l],a[r]]=[a[r],a[l]];l++;r--;};}
+  steps.push({rows:[{label:'nums',a:clone(a),slow:l,fast:r,good:l,zerosFrom:r+1,zerosTo:a.length}],msg});action();
+ }
+ steps.push({rows:[{label:'nums',a:clone(a),good:l,zerosFrom:l,zerosTo:a.length}],msg:'Нули справа, но результат ['+a.join(', ')+'] нарушает исходный порядок 1, 3, 12.'});return steps;
+}
+function mount(id,title,steps,labels=['Slow','Fast']){
+ const root=document.getElementById(id);
+ root.innerHTML='<div class="demohead"><strong></strong><span class="counter"></span></div><div class="legend"><span class="marker slow"></span><span class="marker fast"></span> <span>Зелёный — готовая часть; пунктир — за пределами / неважный хвост</span></div><div class="arrays"></div><div class="action" aria-live="polite"></div><div class="buttons"><button type="button" class="prev">← Назад</button><button type="button" class="next primary">Следующий шаг →</button><button type="button" class="reset">Сначала</button></div>';
+ root.querySelector('.demohead strong').textContent=title;
+ root.querySelector('.legend .slow').textContent=labels[0];root.querySelector('.legend .fast').textContent=labels[1];
+ let i=0;
+ const prev=root.querySelector('.prev'), next=root.querySelector('.next');
+ function render(){
+  const s=steps[i];root.querySelector('.counter').textContent='Шаг '+(i+1)+' / '+steps.length;
+  const arrays=root.querySelector('.arrays');arrays.replaceChildren();
+  for(const row of s.rows){
+   const line=document.createElement('div');line.className='arrayline';
+   const label=document.createElement('div');label.className='arraylabel';label.textContent=row.label;line.append(label);
+   const cells=document.createElement('div');cells.className='cells'; const limit=row.a.length+(row.slow===row.a.length?1:0);
+   for(let j=0;j<limit;j++){
+    const c=document.createElement('div');c.className='cell';
+    if(j>=row.a.length)c.classList.add('end');
+    else if(j<row.good)c.classList.add('accepted');
+    else if(row.tail!=null&&j>=row.tail)c.classList.add('tail');
+    else if(row.zerosFrom!=null&&j>=row.zerosFrom&&j<row.zerosTo)c.classList.add('zero');
+    if(j===row.slow&&j<row.a.length)c.classList.add('waiting');
+    const ix=document.createElement('span');ix.className='idx';ix.textContent=j;
+    const value=document.createElement('span');value.className='value';value.textContent=j<row.a.length?row.a[j]:'—';
+    const markers=document.createElement('div');markers.className='markers';
+    if(j===row.slow){const m=document.createElement('span');m.className='marker slow';m.textContent=labels[0];markers.append(m)}
+    if(j===row.fast){const m=document.createElement('span');m.className='marker fast';m.textContent=labels[1];markers.append(m)}
+    c.append(ix,value,markers);cells.append(c);
+   }
+   line.append(cells);arrays.append(line);
+  }
+  root.querySelector('.action').textContent=s.msg;
+  prev.disabled=i===0;next.disabled=i===steps.length-1;next.textContent=next.disabled?'Готово':'Следующий шаг →';
+ }
+ prev.addEventListener('click',()=>{if(i>0){i--;render();}});next.addEventListener('click',()=>{if(i<steps.length-1){i++;render();}});root.querySelector('.reset').addEventListener('click',()=>{i=0;render();});render();
+}
+mount('demo-subseq','Пошаговое решение · s = ace, t = abcde',subseq('ace','abcde'));
+mount('demo-remove','Пошаговое решение · val = 3',writeTrace([3,2,2,3,4],'remove',3));
+mount('demo-duplicates','Пошаговое решение · Slow = свободная позиция',writeTrace([1,1,2,2,3],'duplicates'));
+mount('demo-lr','Контрпример · Left–Right',lrTrace([0,1,0,3,12]),['Left','Right']);
+mount('demo-zeros','Пошаговое решение · Fast–Slow',writeTrace([0,1,0,3,12],'zeros'));
+</script></body></html>

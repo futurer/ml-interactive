@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Максим Иванченко">
+<title>Хеш-мапа с нуля — 6 задач, одна логика</title>
+<style>
+:root{--bg:#f7f8fb;--paper:#fff;--ink:#17243a;--muted:#58677b;--blue:#2456c4;--line:#dce3ee;--soft:#eef3ff;--green:#16724e;--red:#b33d36;--orange:#9a5312}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--blue)}h1,h2,h3{line-height:1.2;letter-spacing:-.025em}h1{font-size:clamp(35px,6vw,66px);margin:12px 0 20px;max-width:780px}h2{font-size:clamp(26px,4vw,36px);margin:12px 0 20px}h3{font-size:21px;margin:27px 0 10px}p{margin:10px 0 16px}strong{font-weight:720}header{background:#142744;color:white;padding:64px 24px 48px}header .inside{max-width:1120px;margin:auto}header p{max-width:760px;color:#d7e4ff;font-size:20px}header .eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:12px;font-weight:700;color:#9ebaff}main{max-width:1120px;margin:auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:30px;padding:32px 24px 60px}nav{position:sticky;top:24px;align-self:start;padding:16px 0}nav a{display:block;color:var(--muted);text-decoration:none;padding:8px 12px;border-left:2px solid var(--line);font-size:14px}nav a:hover,nav a:focus{color:var(--blue);border-color:var(--blue);background:var(--soft)}nav strong{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-left:12px}article{min-width:0}section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(19px,4vw,34px);margin:0 0 24px;scroll-margin-top:12px}.num{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--blue);text-transform:uppercase}.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px;font-size:13px}.meta span{background:var(--soft);border-radius:6px;padding:4px 9px;color:#294c9e}.idea,.warning,.success{padding:15px 19px;border-radius:9px;margin:19px 0;border-left:4px solid var(--blue);background:var(--soft)}.warning{border-color:#dc8b40;background:#fff5e8}.success{border-color:var(--green);background:#eaf7ef}.idea p,.warning p,.success p{margin:4px 0}.scroll{overflow-x:auto;margin:15px 0}table{width:100%;border-collapse:collapse;font-size:14px;min-width:460px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f0f3f8;color:#35465d;font-size:12px}tr:last-child td{border-bottom:0}code{font:0.91em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf1f7;padding:2px 5px;border-radius:4px}pre{background:#17263d;color:#eef5ff;padding:19px;border-radius:10px;overflow-x:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;position:relative}pre code{font:inherit;background:none;padding:0}.codewrap{position:relative}.copy{position:absolute;right:9px;top:9px;background:#354760;color:white;border:1px solid #53627a;border-radius:6px;padding:5px 9px;font-size:12px;cursor:pointer}.copy:hover{background:#486189}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{padding:8px 14px;border:1px solid #cfd9ec;border-radius:8px;background:#f7f9ff;font:bold 17px ui-monospace,monospace;text-align:center}.chip.good{background:#e7f7ee;color:var(--green);border-color:#a6d9bb}.chip.bad{background:#fff0ee;color:var(--red);border-color:#efb6b0}.chip.focus{background:#dce8ff;color:#214eab;border-color:#96b6fe}.arrow{align-self:center;color:var(--muted)}.track{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.track span{background:var(--soft);color:#284b9b;border-radius:7px;padding:7px 10px;font-size:14px;font-weight:600}.track b{color:#8796ac}.trace{background:#f8faff;border:1px solid var(--line);border-radius:12px;margin:20px 0;padding:16px}.trace .trace-caption{font-size:13px;color:var(--muted);font-weight:bold}.trace .trace-body{min-height:110px}.trace .state{font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.controls button{font:inherit;font-size:14px;padding:7px 13px;background:var(--blue);color:white;border:0;border-radius:7px;cursor:pointer}.controls button.secondary{background:white;color:var(--blue);border:1px solid var(--line)}.controls button:disabled{opacity:.42;cursor:default}.progress{font-size:13px;color:var(--muted);margin-left:auto}details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:17px 0;background:#fafbfe}summary{cursor:pointer;font-weight:650}details p:last-child{margin-bottom:0}.small{font-size:14px;color:var(--muted)}.chain{display:grid;gap:10px;margin:15px 0}.chain a{display:grid;grid-template-columns:28px 1fr;gap:10px;text-decoration:none;color:var(--ink);background:#f5f7fb;padding:12px;border-radius:9px}.chain a:hover{background:var(--soft)}.chain b:first-child{color:var(--blue)}.chain small{display:block;color:var(--muted)}footer{color:var(--muted);font-size:13px;text-align:center;padding:0 20px 30px}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:10px;padding:20px 13px}nav{position:static;display:flex;gap:4px;flex-wrap:wrap;padding:0 0 10px}nav strong{display:none}nav a{border:1px solid var(--line);background:white;border-radius:7px;padding:5px 8px;font-size:12px}header{padding:38px 21px 30px}section{border-radius:12px}}
+@media print{header{background:white;color:black;padding:15px}header p{color:#444}main{display:block;padding:0}nav,.controls,.copy{display:none}section{break-inside:avoid;border:0;margin:0;padding:15px}pre{background:#f1f3f7;color:#111;white-space:pre-wrap}}
+header .author{margin:0 0 16px;font-size:15px;font-weight:600;color:#c4d6f8}footer .footer-inner{max-width:760px;margin:0 auto;border-top:1px solid var(--line);padding-top:18px}footer p{font-size:12px;line-height:1.55;margin:5px 0}footer .copyright{font-size:13px;font-weight:650;color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="inside"><div class="eyebrow">Алгоритмы · Python · от простого к сложному</div><h1>Хеш-мапа с нуля</h1><div class="author">Автор: Максим Иванченко</div><p>Шесть задач, одна логика. Не запоминаем решения — сначала понимаем, что делает перебор лишнего, а затем убираем эту работу.</p></div></header>
+<main>
+<nav aria-label="Содержание"><strong>Содержание</strong><a href="#start">0. Общий метод</a><a href="#duplicate">1. Найти дубль</a><a href="#twosum">2. Two Sum</a><a href="#distance">3. Расстояние</a><a href="#anagram">4. Анаграммы</a><a href="#group">5. Группировка</a><a href="#sequence">6. Последовательность</a><a href="#summary">Итоговая карта</a></nav>
+<article>
+<section id="start"><div class="num">00 · Фундамент</div><h2>Сначала перебор. Потом оптимизация.</h2>
+<p>Представим, что у нас есть массив чисел. Мы идём по нему и постоянно задаём вопрос: <strong>«Есть ли нужное мне число среди тех, которые я уже видел?»</strong></p>
+<div class="chips"><span class="chip">7</span><span class="chip">2</span><span class="chip">9</span><span class="arrow">→</span><span class="chip focus">2</span></div>
+<p>Мы дошли до последней двойки. Можно заново пройти по прошлым элементам: 7, 2, 9. Но зачем каждый раз искать с нуля?</p>
+<div class="idea"><strong>Главная идея хеш-мапы</strong><p>Если нам постоянно приходится искать в прошлом, запомним прошлое так, чтобы быстро получать ответ.</p></div>
+<div class="scroll"><table><thead><tr><th>Структура</th><th>Что запоминаем</th><th>Пример</th></tr></thead><tbody><tr><td><code>set</code></td><td>Был ли элемент?</td><td><code>{7, 2, 9}</code></td></tr><tr><td><code>dict</code></td><td>Был ли элемент и что мы о нём знаем?</td><td><code>{7: 0, 2: 1, 9: 2}</code></td></tr></tbody></table></div>
+<p>Поиск, добавление и обновление в этих структурах в обычном случае стоят в среднем <strong>O(1)</strong>. Это не абсолютная гарантия для любых данных. За скорость мы платим дополнительной памятью.</p>
+<h3>Наш метод решения задач</h3><div class="track"><span>Проблема</span><b>→</b><span>Перебор</span><b>→</b><span>Лишняя работа</span><b>→</b><span>Что запомнить?</span><b>→</b><span>Оптимизация</span></div>
+<div class="chain"><a href="#duplicate"><b>1</b><div>Был ли элемент?<small>Множество</small></div></a><a href="#twosum"><b>2</b><div>Был ли нужный мне другой элемент?<small>Ключ вычисляем</small></div></a><a href="#distance"><b>3</b><div>Где именно был элемент?<small>Храним дополнительную информацию</small></div></a><a href="#anagram"><b>4</b><div>Сколько раз был элемент?<small>Частоты и остаток запаса</small></div></a><a href="#group"><b>5</b><div>Как узнать одинаковые объекты?<small>Создаём общий ключ</small></div></a><a href="#sequence"><b>6</b><div>Где начинается цепочка?<small>Убираем повторные проходы</small></div></a></div>
+</section>
+<section id="duplicate"><div class="num">01 · Запоминаем факт</div><h2>Найти дубль</h2><div class="meta"><span>Easy</span><a href="https://leetcode.com/problems/contains-duplicate/">217. Contains Duplicate ↗</a></div>
+<p>Дан список <code>[7, 2, 9, 2]</code>. Надо понять, встречается ли какое-нибудь число дважды.</p>
+<h3>Брутфорс: сравнить каждое с предыдущими</h3>
+<pre><code>def containsDuplicate(nums):
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] == nums[j]:
+                return True
+    return False</code></pre>
+<p>На каждом шаге мы снова перебираем прошлое. Для n элементов в худшем случае это примерно n²/2 сравнений, то есть O(n²).</p>
+<h3>Что мы можем сократить?</h3>
+<p>Нам не важно, <em>где</em> была двойка. Важно только, <em>была ли</em>. Достаточно множества.</p>
+<div class="scroll"><table><thead><tr><th>Текущий x</th><th>Прошлое: seen</th><th>Что делаем</th></tr></thead><tbody><tr><td>7</td><td>∅</td><td>Нет → запоминаем</td></tr><tr><td>2</td><td>{7}</td><td>Нет → запоминаем</td></tr><tr><td>9</td><td>{7, 2}</td><td>Нет → запоминаем</td></tr><tr><td>2</td><td>{7, 2, 9}</td><td>Да → True</td></tr></tbody></table></div>
+<pre><code>def containsDuplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return True
+        seen.add(x)
+    return False</code></pre>
+<div class="idea"><strong>Важно №0. Ищем в ПРОШЛОМ.</strong><p>Сначала проверяем, потом добавляем текущий элемент. Иначе любой элемент найдёт сам себя.</p></div>
+<p class="small">Время: O(n) в среднем вместо O(n²). Память: O(n) вместо O(1).</p>
+<details><summary>Проверка понимания: зачем здесь не нужен dict?</summary><p>Потому что мы не храним ни индекс, ни количество: только факт присутствия. Set достаточен.</p></details>
+</section>
+<section id="twosum"><div class="num">02 · Вычисляем ключ</div><h2>Two Sum</h2><div class="meta"><span>Easy</span><a href="https://leetcode.com/problems/two-sum/">1. Two Sum ↗</a></div>
+<p>Дан массив <code>[2, 7, 11, 15]</code> и target = 9. Нужно вернуть индексы двух <strong>разных</strong> элементов, сумма которых равна 9.</p>
+<h3>Брутфорс</h3><pre><code>def twoSum(nums, target):
+    for i in range(len(nums)):
+        for j in range(i):
+            if nums[i] + nums[j] == target:
+                return [j, i]</code></pre>
+<p>Снова перебираем прошлое. Но теперь ищем не тот же элемент, а другой: <code>target - x</code>.</p>
+<div class="idea"><strong>Сумма превращается в поиск.</strong><p>Если сейчас x = 7, а target = 9, мне нужен ровно один кандидат: 9 − 7 = 2. Зачем проверять все числа?</p></div>
+<p>В отличие от задачи с дублем, нам нужен индекс найденного элемента. Поэтому храним словарь <code>число → индекс</code>.</p>
+<div class="trace" data-trace="two"><div class="trace-caption">Пошаговое решение · target = 9</div><div class="trace-body" aria-live="polite"></div><div class="controls"><button type="button" class="secondary prev">← Назад</button><button type="button" class="next">Следующий шаг →</button><span class="progress"></span></div></div>
+<pre><code>def twoSum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return [seen[need], i]
+        seen[x] = i</code></pre>
+<div class="warning"><strong>Важно №1. Не сравнить элемент с самим собой.</strong><p>Например, <code>nums = [3, 5]</code>, target = 6. Если сначала положить 3 в словарь, а потом искать 6 − 3, мы найдём ту же тройку. Это неправильная пара. Здесь это аналог утечки: текущий элемент уже доступен как кандидат, хотя проверять надо прошлое.</p></div>
+<h3>А что, если условие задачи разрешает использовать себя?</h3>
+<p>Представим <code>nums = [3, 5]</code>, target = 6. Есть две разные постановки задачи.</p>
+<div class="scroll"><table><thead><tr><th>Текущий x = 3</th><th>Себя использовать нельзя</th><th>Себя использовать можно</th></tr></thead><tbody><tr><td>Проверить 3 + 3 = 6</td><td>Нельзя: одна позиция</td><td>Можно: сразу True</td></tr><tr><td>Если себя использовать нельзя или 2*x ≠ target</td><td>Ищем target − x в прошлом</td><td>Ищем target − x в прошлом</td></tr><tr><td>Если не нашли</td><td>Добавляем x в прошлое</td><td>Добавляем x в прошлое</td></tr></tbody></table></div>
+<p>То есть в обоих вариантах основная логика одинаковая: смотрим НАЗАД. Просто если использование текущего элемента разрешено, появляется одна дополнительная проверка перед поиском в прошлом.</p>
+<pre><code>def twoSumMayReuse(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        if 2 * x == target:
+            return [i, i]  # себя использовать можно
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i
+    return None</code></pre>
+<div class="idea"><strong>Не меняем основной алгоритм. Меняем проверку под условие.</strong><p>В обычном LeetCode Two Sum повторное использование позиции запрещено. Во втором, изменённом условии — разрешено. Поэтому нельзя автоматически переносить одну реализацию в другую.</p></div>
+<p class="small">Время: O(n) в среднем вместо O(n²). Память: O(n) вместо O(1).</p>
+<details><summary>Проверка: nums = [3, 3], target = 6. Сработает?</summary><p>Да. Первая тройка запишется в прошлое. Вторая найдёт первую. Ответ [0, 1].</p></details>
+</section>
+<section id="distance"><div class="num">03 · Запоминаем не только факт</div><h2>Найти дубль на расстоянии</h2><div class="meta"><span>Easy</span><a href="https://leetcode.com/problems/contains-duplicate-ii/">219. Contains Duplicate II ↗</a></div>
+<p>Дан список <code>[4, 8, 4, 4]</code> и k = 1. Есть ли две одинаковые величины, индексы которых отличаются не больше чем на k?</p>
+<h3>Где ломается прошлый подход?</h3><p>Set говорит, что число уже было. Но теперь нужно знать, <strong>где</strong> оно было.</p>
+<p>Перебор: для каждого элемента можно проверять до k предыдущих позиций — это O(n · min(k, n)) в худшем случае при k ≥ 1. Можно сделать лучше: хранить последнюю позицию каждого числа.</p>
+<div class="scroll"><table><thead><tr><th>Индекс i</th><th>Число x</th><th>Последняя позиция x</th><th>Действие</th></tr></thead><tbody><tr><td>0</td><td>4</td><td>—</td><td>4 → 0</td></tr><tr><td>1</td><td>8</td><td>—</td><td>8 → 1</td></tr><tr><td>2</td><td>4</td><td>0</td><td>2 − 0 = 2 > 1. Обновляем: 4 → 2</td></tr><tr><td>3</td><td>4</td><td>2</td><td>3 − 2 = 1 ≤ 1. True</td></tr></tbody></table></div>
+<pre><code>def containsNearbyDuplicate(nums, k):
+    last = {}
+    for i, x in enumerate(nums):
+        if x in last and i - last[x] &lt;= k:
+            return True
+        last[x] = i
+    return False</code></pre>
+<div class="idea"><strong>Важно №2. Прошлое обновляем на лету. Но какое именно прошлое нужно?</strong><p>В этой задаче — не всё прошлое, а только ПОСЛЕДНЯЯ позиция каждого числа.</p></div>
+<h3>Почему? Докажем на числах.</h3>
+<p>Пусть число 4 встречалось на позициях 1, 4 и 7. Сейчас мы на позиции 10 и снова видим 4.</p>
+<div class="scroll"><table><thead><tr><th>Прошлая позиция j</th><th>Расстояние i − j</th></tr></thead><tbody><tr><td>1</td><td>10 − 1 = 9</td></tr><tr><td>4</td><td>10 − 4 = 6</td></tr><tr><td>7 (последняя)</td><td>10 − 7 = 3 — минимальное</td></tr></tbody></table></div>
+<p>Индексы прошлого только возрастают: 1 &lt; 4 &lt; 7. Значит, при фиксированном i расстояние только уменьшается: 9 > 6 > 3. Если нужно расстояние не больше k, проверяем самое маленькое расстояние. Если даже оно больше k, все остальные точно не подходят.</p>
+<p>И для будущих элементов последняя позиция тоже будет ближе всех предыдущих. Поэтому при таком условии можно забывать старые индексы.</p>
+<h3>А если чуть изменить условие задачи?</h3>
+<p>Не переносим решение автоматически! Сначала снова думаем математически: что именно нужно найти?</p>
+<div class="scroll"><table><thead><tr><th>Условие при i = 10</th><th>Что проверить?</th><th>Что хранить?</th></tr></thead><tbody><tr><td>i − j ≤ k (k = 3)</td><td>Минимальное расстояние: 3 ≤ 3</td><td>Последний индекс</td></tr><tr><td>i − j &lt; k (k = 3)</td><td>3 &lt; 3 — нет!</td><td>Последний индекс, но другая проверка</td></tr><tr><td>i − j ≥ k (k = 8)</td><td>Максимальное расстояние: 9 ≥ 8</td><td>Первый индекс</td></tr><tr><td>i − j = k (k = 6)</td><td>Нужен ровно j = 4</td><td>Проверить конкретную позицию i − k</td></tr><tr><td>Найти все пары равных чисел</td><td>Подходят j = 1, 4, 7</td><td>Все предыдущие индексы данного числа</td></tr></tbody></table></div>
+<div class="warning"><strong>При строгом равенстве нельзя просто забыть всё прошлое.</strong><p>Если k = 6, на позиции 10 подходит индекс 4, хотя последний индекс 7 не подходит. В массиве можно просто проверить элемент с индексом i − k (при k > 0 и i ≥ k). В потоке без доступа к прошлому достаточно хранить последние k элементов. Более далёкие позиции уже никогда не дадут нужного расстояния; более близкие могут подойти позже.</p></div>
+<h3>Пример, где нужно хранить все позиции</h3>
+<p>Задача: вернуть все пары индексов разных позиций с одинаковыми числами. Для <code>[4, 4, 4]</code> ответ: (0, 1), (0, 2), (1, 2). Если хранить только последний индекс, потеряем пару (0, 2).</p>
+<pre><code>from collections import defaultdict
+
+def allEqualPairs(nums):
+    seen = defaultdict(list)
+    pairs = []
+    for i, x in enumerate(nums):
+        for j in seen[x]:
+            pairs.append((j, i))
+        seen[x].append(i)
+    return pairs</code></pre>
+<p>Здесь O(n + P) времени в среднем, где P — число найденных пар. Сам ответ может иметь размер O(n²). Хеш-мапа не может устранить работу по выводу всех пар.</p>
+<div class="idea"><strong>Общий метод: сначала математика, потом структура данных.</strong><p>Какие значения могут подойти? Какие никогда не подойдут? Можно ли оставить только одно значение, не потеряв правильный ответ?</p></div>
+<p>То же самое работает в других задачах. Например, если ищем два числа с положительным произведением, подойдут не только два положительных, но и два отрицательных. Если произведение должно быть ≥ 0, добавляется случай с нулём. Если разность строго положительная — равенство не подходит. Сначала внимательно разбираем условие, потом решаем, какую информацию хранить.</p>
+<p class="small">Время: O(n) в среднем. Память: O(n).</p>
+<details><summary>Проверка: почему хранение только первой позиции ошибочно?</summary><p>В нашем примере последняя четвёрка сравнилась бы с индексом 0: расстояние 3, хотя рядом есть четвёрка с индексом 2.</p></details>
+</section>
+<section id="anagram"><div class="num">04 · Запоминаем количество</div><h2>Valid Anagram</h2><div class="meta"><span>Easy</span><a href="https://leetcode.com/problems/valid-anagram/">242. Valid Anagram ↗</a></div>
+<p>Строки <code>"aab"</code> и <code>"aba"</code> состоят из одних и тех же букв с одинаковыми количествами. Значит, это анаграммы. А <code>"aab"</code> и <code>"abb"</code> — нет.</p>
+<p>Set уже не помогает: у обеих строк множество букв одинаковое, {a, b}. Нам нужны <strong>частоты</strong>.</p>
+<h3>Способ 0. Бейзлайн: два словаря</h3>
+<div class="chips"><span class="chip">aab</span><span class="arrow">→</span><span class="chip">{a: 2, b: 1}</span></div><div class="chips"><span class="chip">aba</span><span class="arrow">→</span><span class="chip">{a: 2, b: 1}</span></div>
+<pre><code>from collections import Counter
+
+def isAnagram(s, t):
+    return Counter(s) == Counter(t)</code></pre>
+<p>Ответ уже правильный: строим частоты и сравниваем в конце. Python умеет сравнивать словари независимо от порядка ключей.</p>
+<h3>Способ 1. Разложим сравнение на шаги</h3>
+<pre><code>from collections import Counter
+
+def isAnagram(s, t):
+    if len(s) != len(t):
+        return False
+
+    a, b = Counter(s), Counter(t)
+    if a.keys() != b.keys():
+        return False
+    for ch in a:
+        if a[ch] != b[ch]:
+            return False
+    return True</code></pre>
+<p>Сначала длины, затем состав букв, затем количество каждой буквы. Это объясняет, что происходит внутри сравнения. Проверка длины позволяет сразу отсечь некоторые случаи. Но если длины одинаковы, мы всё равно создаём два словаря.</p>
+<h3>Способ 2. Вычитание на лету — задача про магазин</h3>
+<p>Представь склад магазина. В наличии 2 яблока (a) и 1 банан (b). Покупатель хочет набрать заказ из этих продуктов.</p>
+<div class="chips"><span class="chip good">a × 2</span><span class="chip good">b × 1</span></div>
+<p>Не нужно строить второй склад и сравнивать их. Просто отдаём товары по одному. Если покупатель просит ещё один товар, а он закончился, сразу возвращаем False.</p>
+<div class="trace" data-trace="stock"><div class="trace-caption">Пошаговая проверка · склад aab, заказ aba</div><div class="trace-body" aria-live="polite"></div><div class="controls"><button type="button" class="secondary prev">← Назад</button><button type="button" class="next">Следующий шаг →</button><span class="progress"></span></div></div>
+<pre><code>from collections import Counter
+
+def isAnagram(s, t):
+    if len(s) != len(t):
+        return False
+
+    stock = Counter(s)
+    for ch in t:
+        if stock.get(ch, 0) == 0:
+            return False
+        stock[ch] -= 1
+    return True</code></pre>
+<div class="idea"><strong>Важно №3. Сравнение превратилось в вычитание.</strong><p>Не создаём второй словарь. Берём первый и уменьшаем остаток на лету.</p></div>
+<p><strong>Почему в конце не нужно проверять, что всё равно нулю?</strong> Изначально сумма запасов равна len(s). Мы выдали ровно len(t) товаров, длины равны, отрицательных запасов не было. Поэтому все остатки обязательно нулевые.</p>
+<h3>А можно не проверять длины в начале?</h3>
+<p>Да! Но тогда обязательно проверяем, что в конце ничего не осталось. Например, склад <code>"aab"</code>, заказ <code>"ab"</code>. Отрицательных остатков нет, однако одна a осталась. Это не анаграмма.</p>
+<pre><code>from collections import Counter
+
+def isAnagram(s, t):
+    stock = Counter(s)
+    for ch in t:
+        if stock.get(ch, 0) == 0:
+            return False
+        stock[ch] -= 1
+    return all(v == 0 for v in stock.values())</code></pre>
+<div class="scroll"><table><thead><tr><th>Вариант</th><th>Перед вычитанием</th><th>После вычитания</th></tr></thead><tbody><tr><td>А</td><td>Проверяем длины</td><td>Ничего проверять не нужно</td></tr><tr><td>Б</td><td>Длины не проверяем</td><td>Проверяем все остатки на ноль</td></tr></tbody></table></div>
+<p>В обоих вариантах не разрешаем отрицательные остатки. Вариант А обычно удобнее: длина строк в Python проверяется за O(1), а в конце не нужен дополнительный обход словаря.</p>
+<div class="warning"><strong>Две разные задачи про склад.</strong><p>Если нужно только собрать заказ (как в <a href="https://leetcode.com/problems/ransom-note/">383. Ransom Note</a>), товары могут остаться. Если проверяем анаграмму, нужно использовать весь запас. Поэтому для анаграммы проверяем либо равенство длин заранее, либо нулевые остатки в конце.</p></div>
+<p class="small">Для строк длины n и m все три способа занимают O(n + m) времени в среднем. Память — O(k), где k — число различных букв (для фиксированного английского алфавита это O(1)). Последний способ использует один словарь и может закончиться раньше, но не улучшает порядок сложности.</p>
+<details><summary>Проверка: склад aab, заказ abb — когда вернётся False?</summary><p>На последней b: склад уже отдал единственный банан. Нужен ещё один, но запас b = 0.</p></details>
+</section>
+<section id="group"><div class="num">05 · Придумываем общий ключ</div><h2>Group Anagrams</h2><div class="meta"><span>Medium</span><a href="https://leetcode.com/problems/group-anagrams/">49. Group Anagrams ↗</a></div>
+<p>Есть список <code>["tea", "bat", "eat", "tab", "ate"]</code>. Нужно собрать в одну группу слова, которые являются анаграммами.</p>
+<h3>Брутфорс: сравнивать слова друг с другом</h3><p>Можно взять слово, перебрать остальные и найти его анаграммы. Но возможны O(n²) сравнений слов, а каждое сравнение само требует работы.</p>
+<h3>Что можно сократить?</h3><p>Мы хотим придумать такой ключ, чтобы у анаграмм он был <strong>одинаковым</strong>, а у не-анаграмм — разным. Тогда одинаковые слова по составу сразу попадают в нужную корзину.</p>
+<div class="scroll"><table><thead><tr><th>Слово</th><th>Ключ (отсортированные буквы)</th><th>Корзина</th></tr></thead><tbody><tr><td>tea</td><td>aet</td><td>[tea]</td></tr><tr><td>bat</td><td>abt</td><td>[bat]</td></tr><tr><td>eat</td><td>aet</td><td>[tea, eat]</td></tr><tr><td>tab</td><td>abt</td><td>[bat, tab]</td></tr><tr><td>ate</td><td>aet</td><td>[tea, eat, ate]</td></tr></tbody></table></div>
+<h3>Способ А. Ключ — упорядоченная строка</h3><pre><code>from collections import defaultdict
+
+def groupAnagrams(strs):
+    groups = defaultdict(list)
+    for word in strs:
+        key = ''.join(sorted(word))
+        groups[key].append(word)
+    return list(groups.values())</code></pre>
+<p>Вся работа — придумать ключ. После этого просто обычный GROUP BY, как в SQL: ключ → список слов.</p>
+<h3>Способ Б. Ключ — кортеж частот 26 букв</h3><p>Сортировка не обязательна. Можно считать буквы в заранее фиксированном порядке: a, b, c, ..., z.</p>
+<div class="chips"><span class="chip">abb</span><span class="arrow">→</span><span class="chip">(1, 2, 0, …, 0)</span></div><div class="chips"><span class="chip">bab</span><span class="arrow">→</span><span class="chip">(1, 2, 0, …, 0)</span></div>
+<pre><code>from collections import defaultdict
+
+def groupAnagrams(strs):
+    groups = defaultdict(list)
+    for word in strs:
+        counts = [0] * 26
+        for ch in word:
+            counts[ord(ch) - ord('a')] += 1
+        key = tuple(counts)
+        groups[key].append(word)
+    return list(groups.values())</code></pre>
+<p>Здесь предполагаем только маленькие английские буквы. Кортеж можно использовать как ключ словаря; список — нельзя.</p>
+<div class="idea"><strong>Новая идея хеш-мапы: группировка.</strong><p>Иногда главный вопрос задачи — не как искать ключ, а как правильно его придумать.</p></div>
+<p class="small">n — количество слов, m — максимальная длина слова. Сортировка: O(n · m log m) при m ≥ 2. Кортеж частот: O(n · (m + 26)), то есть O(nm) для непустых слов и фиксированного алфавита. Память для ключей и групп: O(nm) или O(n · 26) соответственно, не считая исходных строк.</p>
+<details><summary>Проверка: можно ли ключом сделать набор букв?</summary><p>Нет. Например, aab и abb имеют одинаковый набор {a, b}, но разное количество a и b.</p></details>
+</section>
+<section id="sequence"><div class="num">06 · Убираем повторную работу</div><h2>Longest Consecutive Sequence</h2><div class="meta"><span>Medium</span><a href="https://leetcode.com/problems/longest-consecutive-sequence/">128. Longest Consecutive Sequence ↗</a></div>
+<p>Дан массив <code>[100, 4, 200, 1, 3, 2]</code>. Нужно найти длину самой длинной последовательности чисел, идущих подряд. Порядок в массиве не важен.</p>
+<div class="chips"><span class="chip good">1</span><span class="chip good">2</span><span class="chip good">3</span><span class="chip good">4</span><span class="chip">100</span><span class="chip">200</span></div>
+<p>Ответ: 4.</p>
+<h3>0. Брутфорс: ищем следующее число перебором</h3>
+<p>Берём минимальное число 1. Ищем 2, затем 3, затем 4 — каждый раз перебираем оставшийся массив. Пятёрки нет — цепочка закончилась. Удаляем обработанные числа (включая их дубли) и снова ищем минимум.</p>
+<p>Каждое число обрабатываем один раз, но для его поиска и удаления можем совершить до n операций. Повторный поиск минимума тоже требует перебора. В худшем случае получаем O(n²).</p>
+<h3>1. Оптимизация: кладём числа в множество</h3>
+<p>Что в брутфорсе лишнего? Мы постоянно перебираем массив, чтобы проверить наличие конкретного числа.</p>
+<div class="idea"><strong>Первая оптимизация.</strong><p>Кладём все числа в set. Теперь поиск следующего числа и его удаление занимают O(1) в среднем.</p></div>
+<p>Но остаётся вопрос: <strong>с какого числа начинать каждую последовательность?</strong></p>
+<h3>1а. Решение с минимумом</h3>
+<div class="chips"><span class="chip good">1</span><span class="chip good">2</span><span class="chip good">3</span><span class="chip">100</span><span class="chip">101</span></div>
+<ol><li>Находим минимум: 1.</li><li>Строим последовательность 1 → 2 → 3 и удаляем пройденные числа.</li><li>Находим новый минимум: 100.</li><li>Строим последовательность 100 → 101.</li></ol>
+<p><strong>Что улучшилось?</strong> Больше не перебираем множество при поиске каждого следующего числа. На длинной цепочке решение работает значительно быстрее.</p>
+<p><strong>Что осталось?</strong> Повторный поиск минимума. Возьмём неудачный пример: <code>{10, 20, 30, 40, 50}</code>. Каждое число — отдельная последовательность.</p>
+<div class="scroll"><table><thead><tr><th>Ищем минимум</th><th>Сколько элементов перебираем</th></tr></thead><tbody><tr><td>10</td><td>5</td></tr><tr><td>20</td><td>4</td></tr><tr><td>30</td><td>3</td></tr><tr><td>40</td><td>2</td></tr><tr><td>50</td><td>1</td></tr></tbody></table></div>
+<p>5 + 4 + 3 + 2 + 1 = 15 посещений элементов только для поиска минимумов. Для n отдельных цепочек получаем O(n²). Стало лучше на длинных цепочках, но требуемого O(n) для всех входных массивов пока нет.</p>
+<h3>1б. Решение с множеством — без поиска минимума</h3>
+<p>Зачем мы вообще искали минимум? Чтобы найти <strong>начало последовательности</strong>.</p>
+<div class="idea"><strong>Вторая оптимизация. Нам не надо искать минимум!</strong><p>Нам достаточно пройти по множеству и для каждого числа проверить, является ли оно началом своей цепочки.</p></div>
+<p>Как узнать, что число — начало? У него <strong>нет предшественника x − 1</strong>.</p>
+<div class="trace" data-trace="seq"><div class="trace-caption">Пошаговая проверка начал цепочек</div><div class="trace-body" aria-live="polite"></div><div class="controls"><button type="button" class="secondary prev">← Назад</button><button type="button" class="next">Следующий шаг →</button><span class="progress"></span></div></div>
+<pre><code>def longestConsecutive(nums):
+    values = set(nums)
+    best = 0
+
+    for x in values:
+        if x - 1 not in values:
+            length = 1
+
+            while x + length in values:
+                length += 1
+
+            best = max(best, length)
+    return best</code></pre>
+<h3>Почему два цикла всё равно O(n)?</h3>
+<p>Внешний цикл проверяет каждое уникальное число один раз. Внутренний запускается только с начала каждой цепочки, и цепочки не пересекаются. Суммарно мы проходим все цепочки лишь один раз. Не n × n, а n + n.</p>
+<div class="warning"><strong>Важно: идём по set, а не по исходному массиву.</strong><p>Если в исходном массиве много одинаковых начал цепочки, при обходе массива можно пересчитать одну цепочку многократно. Set убирает дубли.</p></div>
+<div class="scroll"><table><thead><tr><th>Этап</th><th>Что оптимизировали</th><th>Время*</th></tr></thead><tbody><tr><td>Брутфорс</td><td>Ничего</td><td>O(n²)</td></tr><tr><td>Set + минимум</td><td>Поиск следующего числа</td><td>O(n²)</td></tr><tr><td>Set + проверка начала</td><td>Поиск начала цепочки</td><td>O(n)</td></tr></tbody></table></div>
+<p class="small">* Худший случай по входным данным при средней стоимости операций с set O(1). Память итогового решения: O(n).</p>
+<div class="idea"><strong>Главная идея.</strong><p>Вместо того чтобы искать начало последовательности перебором, научились быстро проверять, является ли конкретный элемент её началом.</p></div>
+<details><summary>Проверка: можно ли начинать обход с конца цепочки?</summary><p>Да. Тогда проверяем, что x + 1 отсутствует, и двигаемся назад по x − 1. Смысл тот же: каждая цепочка проходится один раз.</p></details>
+</section>
+<section id="summary"><div class="num">Итоги</div><h2>Как мыслить на собеседовании</h2><p>Каждая новая задача — это маленькое изменение предыдущей идеи.</p>
+<div class="scroll"><table><thead><tr><th>Задача</th><th>Что ищу?</th><th>Что храню?</th><th>Главная идея</th></tr></thead><tbody><tr><td>Дубль</td><td>x</td><td>set</td><td>Смотрю прошлое</td></tr><tr><td>Two Sum</td><td>target − x</td><td>число → индекс</td><td>Вычисляю ключ</td></tr><tr><td>Расстояние</td><td>ближайший x</td><td>число → последний индекс</td><td>Обновляю прошлое</td></tr><tr><td>Anagram</td><td>хватает ли букв</td><td>буква → остаток</td><td>Вычитаю на лету</td></tr><tr><td>Group Anagrams</td><td>общая группа</td><td>ключ → список</td><td>Создаю общий ключ</td></tr><tr><td>Longest Consecutive</td><td>x − 1, x + 1</td><td>set всех чисел</td><td>Ищу начало, не минимум</td></tr></tbody></table></div>
+<div class="idea"><strong>Главное — не запомнить шесть алгоритмов.</strong><p>Запомнить один способ мышления: что именно делает перебор лишнего? Какую информацию можно хранить или вычислять, чтобы больше не делать эту работу?</p></div>
+<p>И ещё одна важная граница: в первых трёх задачах смотрим в прошлое, потому что сравниваем текущий элемент с уже обработанными. В последней задаче нам нужен весь массив, потому что проверяем соседство по <em>значению</em>, а не порядок по индексу.</p>
+</section>
+</article></main>
+<footer><div class="footer-inner">
+<p class="copyright">© 2026 Максим Иванченко. Все права защищены.</p>
+<p>Авторский подход: от простейшего решения и поиска лишней работы — к последовательной оптимизации и пониманию границ применимости каждого алгоритма.</p>
+<p>Материалы предназначены для самостоятельного обучения. Копирование, переработка, распространение и коммерческое использование авторских материалов — с согласия правообладателя, кроме случаев, предусмотренных законом.</p>
+</div></footer>
+<script>
+const traces={
+two:[
+{title:'Старт',state:'nums = [2, 7, 11, 15]\nseen = {}',desc:'Ещё ни одного числа не обработали.'},
+{title:'i = 0, x = 2',state:'need = 9 − 2 = 7\nseen до проверки = {}\nseen после = {2: 0}',desc:'Семёрки в прошлом нет. Запоминаем двойку.'},
+{title:'i = 1, x = 7',state:'need = 9 − 7 = 2\nseen = {2: 0}\nответ = [0, 1]',desc:'Двойка уже была! Два разных индекса дают сумму 9.'}
+],
+stock:[
+{title:'Старт',state:'Запас: {a: 2, b: 1}\nЗаказ: a b a',desc:'Длины равны. Три товара на складе и три в заказе.'},
+{title:'Берём a',state:'Запас: {a: 1, b: 1}',desc:'Уменьшаем остаток a на единицу.'},
+{title:'Берём b',state:'Запас: {a: 1, b: 0}',desc:'Буквы b больше нет, но выдать одну удалось.'},
+{title:'Берём a',state:'Запас: {a: 0, b: 0}\nОтвет: True',desc:'Весь заказ собран. Ничего не осталось.'}
+],
+seq:[
+{title:'Старт',state:'values = {100, 4, 200, 1, 3, 2}\nbest = 0',desc:'Для наглядности посмотрим числа в порядке исходного примера. Фактический порядок обхода set не важен.'},
+{title:'x = 100',state:'99 отсутствует → начало\n101 отсутствует → длина 1\nbest = 1',desc:'Цепочка состоит только из 100.'},
+{title:'x = 4',state:'3 присутствует → пропускаем',desc:'Четвёрка не является началом цепочки.'},
+{title:'x = 200',state:'199 отсутствует → начало\n201 отсутствует → длина 1\nbest = 1',desc:'Ещё одна цепочка из одного числа.'},
+{title:'x = 1',state:'0 отсутствует → начало\n1 → 2 → 3 → 4\n5 отсутствует → длина 4\nbest = 4',desc:'Именно здесь один раз проходим всю длинную цепочку.'},
+{title:'x = 3, затем x = 2',state:'2 присутствует → пропускаем 3\n1 присутствует → пропускаем 2\nОтвет: 4',desc:'Оба числа не являются началом. Повторного обхода нет.'}
+]};
+document.querySelectorAll('.trace').forEach(el=>{
+ let index=0,steps=traces[el.dataset.trace],body=el.querySelector('.trace-body'),prev=el.querySelector('.prev'),next=el.querySelector('.next'),progress=el.querySelector('.progress');
+ function render(){let s=steps[index];body.replaceChildren();let h=document.createElement('strong'),p=document.createElement('div'),d=document.createElement('p');h.textContent=s.title;p.className='state';p.textContent=s.state;d.textContent=s.desc;body.append(h,p,d);prev.disabled=index===0;next.disabled=index===steps.length-1;progress.textContent=(index+1)+' / '+steps.length;}
+ prev.addEventListener('click',()=>{if(index>0){index--;render()}});next.addEventListener('click',()=>{if(index<steps.length-1){index++;render()}});render();
+});
+document.querySelectorAll('pre').forEach(pre=>{
+ let wrap=document.createElement('div');wrap.className='codewrap';pre.before(wrap);wrap.append(pre);
+ let btn=document.createElement('button');btn.type='button';btn.className='copy';btn.textContent='Копировать';wrap.append(btn);
+ btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.querySelector('code').textContent);btn.textContent='Скопировано';setTimeout(()=>btn.textContent='Копировать',1200)}catch(e){let r=document.createRange();r.selectNodeContents(pre.querySelector('code'));let s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Выделено';setTimeout(()=>btn.textContent='Копировать',1200)}});
+});
+</script>
+</body></html>

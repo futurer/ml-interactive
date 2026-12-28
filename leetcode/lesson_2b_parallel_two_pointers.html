@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Параллельные указатели — 4 задачи, одна логика</title>
+<style>
+:root{--ink:#17263a;--muted:#64748b;--bg:#f4f7fb;--paper:#fff;--line:#dce4ef;--blue:#2563eb;--violet:#7c3aed;--green:#15803d;--orange:#b45309}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main,header .wrap,nav .wrap{max-width:1060px;margin:auto;padding:0 24px}header{background:#17263a;color:white;padding:44px 0 34px}header p{max-width:740px;color:#cbd5e1;margin:10px 0}header h1{font-size:clamp(32px,5vw,53px);line-height:1.13;margin:12px 0;letter-spacing:-.04em}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#9ebcff}nav{background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}nav .wrap{display:flex;gap:18px;overflow:auto;white-space:nowrap}nav a{font-size:13px;font-weight:650;color:#475569;text-decoration:none;padding:13px 0}nav a:hover,a:hover{color:var(--blue)}section{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:25px 0;padding:clamp(17px,4vw,36px)}h2{font-size:clamp(24px,3vw,34px);line-height:1.25;letter-spacing:-.025em;margin:8px 0 16px}h3{font-size:20px;line-height:1.35;margin:26px 0 8px}p{margin:9px 0 13px}a{color:var(--blue)}.sub{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase}.chain,.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.chain div,.pair div{background:#f8fafc;border:1px solid var(--line);padding:14px;border-radius:10px}.chain strong,.pair strong{display:block;color:var(--blue);font-size:13px;margin-bottom:4px}.pair{grid-template-columns:1fr 1fr}.pair div:nth-child(2) strong{color:var(--violet)}.note{border-left:4px solid var(--blue);background:#eff6ff;padding:13px 17px;border-radius:0 8px 8px 0;margin:18px 0}.note.green{border-color:var(--green);background:#f0fdf4}.note.warn{border-color:var(--orange);background:#fff7ed}.sim{padding:18px;background:#fcfdff;border:1px solid var(--line);border-radius:12px;margin:19px 0}.sim-title{font-size:13px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.lane{display:grid;grid-template-columns:145px 1fr;align-items:center;margin:10px 0;min-height:79px}.lane-label{font-size:13px;font-weight:650;color:#526174}.cells{display:flex;gap:8px;flex-wrap:wrap;min-height:76px;align-items:end}.cell{position:relative;width:49px;min-height:44px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font:700 19px/1 ui-monospace,monospace;padding:10px 4px;margin-bottom:8px}.index{position:absolute;top:-18px;font:400 11px system-ui;color:#64748b}.cell.past{background:#edf1f6;color:#94a3b8}.cell.a{border:2px solid var(--blue);background:#dbeafe;color:#1746a2}.cell.b{border:2px solid var(--violet);background:#ede9fe;color:#5b21b6}.cell.out{border-color:#86cba0;background:#dcfce7;color:#166534}.cell.future{color:#b9c3cf}.ptr{position:absolute;bottom:-24px;font:700 11px system-ui;white-space:nowrap}.a .ptr{color:var(--blue)}.b .ptr{color:var(--violet)}.end{font-size:12px;color:var(--muted);padding:12px 5px}.sim .status{min-height:72px;margin:24px 0 9px;padding:12px 14px;background:#edf3fa;border-radius:9px}.stepcount{font-size:12px;color:var(--muted);font-weight:600}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{font:650 14px system-ui;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--ink);padding:10px 15px;cursor:pointer}button.next{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.42;cursor:default}pre{background:#17263a;color:#ecf3ff;border-radius:11px;padding:17px 20px;overflow:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p code,li code,td code{background:#edf2f7;padding:2px 5px;border-radius:4px;font-size:.9em}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f1f5f9;font-weight:700}.table-wrap{overflow:auto}details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:650;color:var(--blue)}.complex{font-size:14px;color:#475569;font-weight:650}.quiz{margin-top:16px}.footer{padding:16px 0 40px;color:var(--muted);font-size:14px}
+@media(max-width:680px){main,header .wrap,nav .wrap{padding-left:12px;padding-right:12px}.chain{grid-template-columns:1fr 1fr}.lane{grid-template-columns:1fr;gap:23px;margin:12px 0 22px}.cells{min-height:45px}.cell{width:37px;font-size:16px}.sim{padding:12px}.pair{grid-template-columns:1fr}nav .wrap{gap:14px}section{margin:14px 0}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Алгоритмы · Python · от простого к сложному</div><h1>Два указателя в разных массивах</h1><p>Автор: Максим Иванченко</p><p>Четыре задачи — одна идея: идём по двум последовательностям параллельно, сравниваем текущие элементы и решаем, кого двигать дальше.</p></div></header>
+<nav><div class="wrap"><a href="#method">Общий метод</a><a href="#subsequence">0. Subsequence</a><a href="#merge">1. Merge Array</a><a href="#lists">2. Merge Lists</a><a href="#intersection">3. Intersection</a><a href="#summary">Итоговая карта</a></div></nav>
+<main>
+<section id="method"><div class="sub">Фундамент</div><h2>Параллельные указатели: не возвращаемся назад</h2>
+<p>Есть две последовательности. Нужно сопоставить их элементы: найти совпадения, объединить элементы или проверить порядок. Начинаем с двух указателей — по одному в каждой последовательности.</p>
+<div class="chain"><div><strong>Проблема</strong>Сопоставить две последовательности</div><div><strong>Брутфорс</strong>Для одного элемента снова искать в другой</div><div><strong>Что лишнее?</strong>Повторно проверяем уже пройденные позиции</div><div><strong>Два указателя</strong>Сравнили → решили → продвинулись</div></div>
+<div class="pair"><div><strong>i — первая последовательность</strong>Текущий элемент A[i].</div><div><strong>j — вторая последовательность</strong>Текущий элемент B[j].</div></div>
+<div class="note"><b>Общий метод:</b> сравниваем текущие элементы, выполняем нужное действие и двигаем один или оба указателя. Кого именно — зависит от задачи. Ключевое условие: мы можем доказать, что к пройденным позициям возвращаться не нужно.</div>
+<p>В отличие от Fast–Slow внутри одного массива, здесь указатели принадлежат разным последовательностям. Они могут быть неравнозначными (один ищет, другой хранит прогресс) или равнозначными (оба претендуют на следующий элемент результата).</p>
+<p>Если каждый указатель идёт только вперёд, а на шаге двигается хотя бы один, то сравнений всего <b>O(n + m)</b>. Но иногда сначала нужна сортировка.</p></section>
+
+<section id="subsequence"><div class="sub">00 · Один ищет, второй фиксирует прогресс</div><h2>Is Subsequence</h2><p><a href="https://leetcode.com/problems/is-subsequence/" target="_blank" rel="noopener">Easy — 392. Is Subsequence ↗</a></p>
+<p>Дано <code>s = "ac"</code> и <code>t = "abc"</code>. Можно ли найти все буквы <code>s</code> в <code>t</code>, сохраняя порядок? Да: a, c. Буквы не обязаны быть рядом.</p>
+<h3>Кто есть кто?</h3><div class="pair"><div><strong>Slow (i) — что ищем?</strong>Какую букву маленькой строки ещё не нашли.</div><div><strong>Fast (j) — кого проверяем?</strong>Какую букву большой строки сейчас проверяем.</div></div>
+<p>Брутфорс — пробовать разные позиции для каждой буквы. Но выгодно брать самое раннее совпадение: тогда остаётся максимум места для следующих букв.</p>
+<ul><li>Совпали → двигаем <b>оба</b>.</li><li>Не совпали → двигаем только <b>Fast</b>.</li><li>Slow дошёл до конца маленькой строки → успех.</li></ul>
+<div class="sim" id="sim-sub"></div>
+<pre><code>def isSubsequence(s, t):
+    i = j = 0
+
+    while i &lt; len(s) and j &lt; len(t):
+        if s[i] == t[j]:
+            i += 1
+        j += 1
+
+    return i == len(s)</code></pre>
+<div class="note green"><b>Инвариант:</b> первые i символов s уже найдены в обработанной части t в правильном порядке.</div>
+<p class="complex">Время: O(len(t)). Дополнительная память: O(1).</p>
+<details><summary>Проверка: s = "ac", t = "ca". Ответ?</summary><p>False. Мы найдём a только после c, а возвращаться назад нельзя. Важен порядок, а не только наличие букв.</p></details>
+</section>
+
+<section id="merge"><div class="sub">01 · Указатели становятся равнозначными</div><h2>Merge Sorted Array</h2><p><a href="https://leetcode.com/problems/merge-sorted-array/" target="_blank" rel="noopener">Easy — 88. Merge Sorted Array ↗</a></p>
+<p>Есть два отсортированных массива <code>[1, 5]</code> и <code>[2, 3]</code>. Хотим получить один отсортированный массив: <code>[1, 2, 3, 5]</code>.</p>
+<h3>Где меняется логика?</h3><p>В предыдущей задаче Fast всегда двигался, а Slow — только при совпадении. Теперь оба указателя равнозначны: каждый показывает минимальный ещё не взятый элемент своего массива.</p>
+<div class="note"><b>Правило:</b> сравниваем A[i] и B[j]. Записываем меньший элемент и двигаем только его указатель. При равенстве можно выбрать любой. Когда один массив закончился, дописываем хвост другого.</div>
+<div class="sim" id="sim-merge"></div>
+<p>Почему это работает? Массивы отсортированы. За текущими элементами не может стоять ничего меньшего, поэтому минимальный из двух кандидатов — следующий элемент общего результата.</p>
+<pre><code>def merge_sorted(a, b):
+    i = j = 0
+    result = []
+
+    while i &lt; len(a) and j &lt; len(b):
+        if a[i] &lt;= b[j]:
+            result.append(a[i])
+            i += 1
+        else:
+            result.append(b[j])
+            j += 1
+
+    result.extend(a[i:])
+    result.extend(b[j:])
+    return result</code></pre>
+<p class="complex">Время: O(n + m) вместо O((n + m) log(n + m)) при объединении и сортировке. Память: O(n + m) для результата.</p>
+<h3>Но в настоящей задаче 88 есть ещё одно условие</h3>
+<p>Нужно записать результат в первый массив <b>без создания нового массива</b>. В нём уже зарезервированы пустые позиции: <code>nums1 = [1, 5, 0, 0]</code>, <code>m = 2</code>, <code>nums2 = [2, 3]</code>, <code>n = 2</code>.</p>
+<p>Если записывать слева направо, можно затереть пятёрку раньше, чем мы её прочитаем. Решение: идём с конца, выбираем <b>больший</b> элемент и записываем справа.</p>
+<div class="sim" id="sim-back"></div>
+<pre><code>def merge(nums1, m, nums2, n):
+    i, j = m - 1, n - 1
+    k = m + n - 1
+
+    while j &gt;= 0:
+        if i &gt;= 0 and nums1[i] &gt; nums2[j]:
+            nums1[k] = nums1[i]
+            i -= 1
+        else:
+            nums1[k] = nums2[j]
+            j -= 1
+        k -= 1</code></pre>
+<div class="note green"><b>Инвариант:</b> всё правее k — уже готовая отсортированная часть. Если nums2 закончился, оставшиеся элементы nums1 уже на своих местах.</div>
+<p class="complex">Время: O(n + m). Дополнительная память: O(1).</p>
+</section>
+
+<section id="lists"><div class="sub">02 · Та же идея, другой способ хранения</div><h2>Merge Two Sorted Lists</h2><p><a href="https://leetcode.com/problems/merge-two-sorted-lists/" target="_blank" rel="noopener">Easy — 21. Merge Two Sorted Lists ↗</a></p>
+<p>Пока отвлечёмся от связных списков. Представим две упорядоченные последовательности: <code>[1, 4]</code> и <code>[2, 3, 6]</code>.</p>
+<p>Никакой новой алгоритмической идеи! На каждом шаге выбираем меньший из двух текущих элементов, присоединяем его к результату и двигаем указатель только этой последовательности.</p>
+<div class="sim" id="sim-list"></div>
+<div class="note"><b>Главное:</b> в задаче 88 двигаемся к индексу i + 1, а в 21 — к следующему элементу последовательности. Смысл один и тот же. Код для обычных массивов берём из предыдущего блока; на LeetCode задачу 21 нужно решать с узлами связного списка, а не массивами. Саму структуру пока не разбираем.</div>
+<p class="complex">Время: O(n + m). При переиспользовании существующих узлов дополнительная память: O(1).</p>
+<details><summary>Почему не нужно возвращаться к уже взятым элементам?</summary><p>Каждый взятый элемент был минимальным среди оставшихся. Он уже на правильном месте, и более маленького элемента дальше не появится.</p></details></section>
+
+<section id="intersection"><div class="sub">03 · Хотим не объединить, а найти общие элементы</div><h2>Intersection of Two Arrays</h2><p><a href="https://leetcode.com/problems/intersection-of-two-arrays/" target="_blank" rel="noopener">Easy — 349. Intersection of Two Arrays ↗</a></p>
+<p>Дано <code>A = [5, 1, 3, 3]</code> и <code>B = [3, 2, 5, 3]</code>. Нужно вернуть только общие значения, каждое один раз: <code>[3, 5]</code> (порядок не важен).</p>
+<h3>Брутфорс</h3><p>Для каждого элемента A перебираем B и ищем совпадение. В худшем случае O(n × m). Мы много раз проверяем одни и те же элементы B.</p>
+<h3>Способ 1. Два указателя</h3>
+<p>На неотсортированных массивах нельзя безопасно двигать меньший указатель. Сначала сортируем оба: <code>A = [1, 3, 3, 5]</code>, <code>B = [2, 3, 3, 5]</code>.</p>
+<ul><li>A[i] &lt; B[j] → двигаем i: дальше в B ничего меньшего уже не будет.</li><li>A[i] &gt; B[j] → двигаем j по той же причине.</li><li>A[i] == B[j] → записываем значение, если ещё не записывали его, двигаем оба.</li></ul>
+<div class="sim" id="sim-inter"></div>
+<pre><code>def intersection(a, b):
+    a.sort()
+    b.sort()
+    i = j = 0
+    result = []
+
+    while i &lt; len(a) and j &lt; len(b):
+        if a[i] &lt; b[j]:
+            i += 1
+        elif a[i] &gt; b[j]:
+            j += 1
+        else:
+            if not result or result[-1] != a[i]:
+                result.append(a[i])
+            i += 1
+            j += 1
+
+    return result</code></pre>
+<p class="complex">Сортировка: O(n log n + m log m). Проход: O(n + m). Память: O(k) под k уникальных ответов, плюс рабочая память сортировки (Python sort может использовать O(n + m) в худшем случае). Код изменяет входные массивы.</p>
+<h3>Способ 2. Хеш-структура — проще!</h3><p>Оставим массивы неотсортированными. Помещаем элементы A в <code>set</code> (хеш-множество), затем ищем каждый элемент B в нём. Дубликаты автоматически исчезают.</p>
+<pre><code>def intersection(a, b):
+    seen = set(a)
+    result = set()
+
+    for x in b:
+        if x in seen:
+            result.add(x)
+
+    return list(result)
+
+# Или короче:
+# return list(set(a) &amp; set(b))</code></pre>
+<p class="complex">Ожидаемое время: O(n + m). Дополнительная память: O(n + k) для показанного решения.</p>
+<div class="note green"><b>Выбор метода:</b> если массивы уже отсортированы, два указателя позволяют найти пересечение за один проход почти без дополнительной памяти (кроме результата). Если не отсортированы, хеш-множество обычно проще и быстрее, ценой памяти. Словарь не нужен, потому что частоты здесь не важны.</div>
+<details><summary>Проверка: если A = [3, 3, 3], B = [3, 3], что вернём?</summary><p>[3]. Задача 349 требует уникальные элементы, поэтому повторное совпадение не добавляем в ответ.</p></details></section>
+
+<section id="summary"><div class="sub">Итоговая карта</div><h2>Одна механика — три правила движения</h2>
+<div class="table-wrap"><table><thead><tr><th>Задача</th><th>Что сравниваем?</th><th>Кого двигаем?</th><th>Куда пишем?</th></tr></thead><tbody>
+<tr><td>392. Subsequence</td><td>Очередные буквы</td><td>Fast всегда; Slow при равенстве</td><td>Не пишем — проверяем прогресс</td></tr>
+<tr><td>88. Merge Array</td><td>Два кандидата</td><td>Меньшего вперёд (или большего назад для in-place)</td><td>Все элементы</td></tr>
+<tr><td>21. Merge Lists</td><td>Два кандидата</td><td>Меньшего вперёд</td><td>Все элементы</td></tr>
+<tr><td>349. Intersection</td><td>Два кандидата после сортировки</td><td>Меньшего; при равенстве обоих</td><td>Только уникальные совпадения</td></tr>
+</tbody></table></div>
+<div class="note"><b>Как распознать этот паттерн на собеседовании?</b> Две последовательности → сравниваем текущие элементы → можем объяснить, почему один или оба указателя безопасно сдвинуть → больше никогда не смотрим назад. Если это невозможно, например из-за отсутствия порядка, подумай о сортировке или хеш-множестве.</div>
+</section><div class="footer">Курс алгоритмов · Два указателя · Максим Иванченко</div>
+</main>
+<script>
+"use strict";
+function frame(a,b,i,j,out,msg,done=false){return {a:[...a],b:[...b],i,j,out:[...out],msg,done}}
+function forward(a,b,mode){
+ let i=0,j=0,o=[],f=[];
+ while(i<a.length&&j<b.length){
+ let x=a[i],y=b[j],msg;
+ if(mode==="sub"){msg=x===y?`${x} = ${y}: совпали — двигаем оба.`:`${x} ≠ ${y}: двигаем только Fast (j).`;f.push(frame(a,b,i,j,o,msg));if(x===y){o.push(x);i++}j++}
+ else if(mode==="merge"){msg=x<=y?`${x} ≤ ${y}: берём ${x} из A, двигаем i.`:`${x} > ${y}: берём ${y} из B, двигаем j.`;f.push(frame(a,b,i,j,o,msg));if(x<=y)o.push(a[i++]);else o.push(b[j++])}
+ else{if(x<y){f.push(frame(a,b,i,j,o,`${x} < ${y}: двигаем i, не добавляем элемент.`));i++}else if(x>y){f.push(frame(a,b,i,j,o,`${x} > ${y}: двигаем j, не добавляем элемент.`));j++}else{let add=!o.includes(x);f.push(frame(a,b,i,j,o,add?`${x} = ${y}: записываем ${x}, двигаем оба.`:`${x} = ${y}: дубль, не записываем; двигаем оба.`));if(add)o.push(x);i++;j++}}
+ }
+ if(mode==="merge"){
+ while(i<a.length){f.push(frame(a,b,i,j,o,`B закончился: дописываем ${a[i]} из A.`));o.push(a[i++])}
+ while(j<b.length){f.push(frame(a,b,i,j,o,`A закончился: дописываем ${b[j]} из B.`));o.push(b[j++])}
+ }
+ f.push(frame(a,b,i,j,o,mode==="sub"?(i===a.length?"Все символы найдены → True.":"Искомые символы закончились не все → False."):`Готово: [${o.join(", ")}].`,true));return f;
+}
+function backward(){
+ let a=[1,5,0,0],b=[2,3],i=1,j=1,k=3,f=[];
+ while(j>=0){
+ let take=i>=0&&a[i]>b[j],v=take?a[i]:b[j];
+ f.push({...frame(a,b,i,j,a.slice(k+1),take?`${a[i]} > ${b[j]}: пишем ${v} в nums1[${k}], двигаем i и k влево.`:`Берём ${v} из nums2: пишем в nums1[${k}], двигаем j и k влево.`),k});
+ a[k--]=v;if(take)i--;else j--;
+ }
+ f.push({...frame(a,b,i,j,a,`Готово: [${a.join(", ")}]. Остаток nums1 уже на месте.`,true),k:-1});return f;
+}
+function mount(id,frames,opt={}){
+ const root=document.getElementById(id);let step=0;
+ root.innerHTML='<div class="sim-title">Пошаговый пример</div><div class="lanes"></div><div class="status" aria-live="polite"></div><div class="controls"><button type="button" class="reset">Сначала</button><button type="button" class="prev">← Назад</button><button type="button" class="next">Следующий шаг →</button><span class="stepcount"></span></div>';
+ const lanes=root.querySelector(".lanes"),status=root.querySelector(".status"),prev=root.querySelector(".prev"),next=root.querySelector(".next"),count=root.querySelector(".stepcount");
+ function lane(label,arr,p,cls,ptr,reverse=false,k=null,output=false){
+ const el=document.createElement("div");el.className="lane";const title=document.createElement("div");title.className="lane-label";title.textContent=label;el.append(title);
+ const cells=document.createElement("div");cells.className="cells";
+ arr.forEach((v,n)=>{let c=document.createElement("div");c.className="cell";if(output)c.classList.add("out");else if(n===p)c.classList.add(cls);else if(reverse?(k!==null?n>k:n>p):n<p)c.classList.add(reverse&&k!==null?"out":"past");let index=document.createElement("span");index.className="index";index.textContent=n;c.append(index,document.createTextNode(String(v)));if(n===p||n===k){let marker=document.createElement("span");marker.className="ptr";marker.textContent=[n===p?ptr:null,n===k?"↑ k":null].filter(Boolean).join(" / ");c.append(marker);if(n===k)c.style.boxShadow="inset 0 0 0 2px #b45309"}cells.append(c)});
+ if(!arr.length){const empty=document.createElement("span");empty.className="end";empty.textContent="— пусто —";cells.append(empty)}
+ if(!output&&(p<0||p>=arr.length)){const end=document.createElement("span");end.className="end";end.textContent=ptr+" — конец";cells.append(end)}
+ el.append(cells);lanes.append(el);
+ }
+ function draw(){const f=frames[step];lanes.replaceChildren();lane(opt.a||"A",f.a,f.i,"a",opt.i||"↑ i",opt.reverse,f.k??null);lane(opt.b||"B",f.b,f.j,"b",opt.j||"↑ j",opt.reverse);lane(opt.out||"Результат",f.out,null,"","",false,null,true);status.textContent=f.msg;count.textContent=`Шаг ${step+1} из ${frames.length}`;prev.disabled=step===0;next.disabled=f.done;}
+ root.querySelector(".reset").onclick=()=>{step=0;draw()};prev.onclick=()=>{if(step>0)step--;draw()};next.onclick=()=>{if(step<frames.length-1)step++;draw()};draw();
+}
+mount("sim-sub",forward(["a","c"],["a","b","c"],"sub"),{a:"s — кого ищем",b:"t — где ищем",i:"↑ Slow",j:"↑ Fast",out:"Уже найдено"});
+mount("sim-merge",forward([1,5],[2,3],"merge"));
+mount("sim-back",backward(),{a:"nums1",b:"nums2",reverse:true,out:"Готовый хвост"});
+mount("sim-list",forward([1,4],[2,3,6],"merge"),{a:"Список A",b:"Список B"});
+mount("sim-inter",forward([1,3,3,5],[2,3,3,5],"intersection"));
+</script>
+</body></html>

@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алгоритмы и LeetCode</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f6f7;
+    color: #172a38;
+    font: 16px/1.6 system-ui, sans-serif;
+}
+
+header {
+    background: #152e38;
+    color: white;
+    padding: 45px 24px;
+}
+
+.header-inner {
+    max-width: 1080px;
+    margin: auto;
+}
+
+h1 {
+    font-size: 44px;
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: #b7d8d5;
+    font-size: 20px;
+}
+
+.author {
+    color: #adc6cd;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1120px;
+    margin: auto;
+    padding: 30px 24px;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 30px;
+}
+
+nav {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+}
+
+nav a {
+    display: block;
+    padding: 10px 12px;
+    color: #60717e;
+    text-decoration: none;
+    border-left: 2px solid #dce4e7;
+}
+
+nav a:hover {
+    background: #e5f3f0;
+    color: #116b66;
+}
+
+.intro {
+    background: #e5f3f0;
+    border-left: 4px solid #116b66;
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+section {
+    margin-bottom: 30px;
+    scroll-margin-top: 20px;
+}
+
+h2 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.description {
+    color: #60717e;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.lesson {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: white;
+    border: 1px solid #dce4e7;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 10px 0;
+    text-decoration: none;
+    color: #172a38;
+    transition: 0.2s;
+}
+
+.lesson:hover {
+    border-color: #116b66;
+    background: #f5fbf9;
+    transform: translateX(3px);
+}
+
+.number {
+    flex-shrink: 0;
+    background: #e5f3f0;
+    color: #116b66;
+    border-radius: 8px;
+    padding: 10px;
+    min-width: 44px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.lesson-title {
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.lesson-description {
+    font-size: 14px;
+    color: #60717e;
+}
+
+.arrow {
+    margin-left: auto;
+    color: #116b66;
+    font-size: 22px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    font-size: 13px;
+    color: #60717e;
+}
+
+@media (max-width: 750px) {
+    main {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    nav {
+        position: static;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1>Алгоритмы и LeetCode</h1>
+        <div class="subtitle">От проблемы к принципу</div>
+        <p class="author">Автор: Максим Иванченко</p>
+    </div>
+</header>
+
+<main>
+
+<nav>
+    <strong>Содержание курса</strong>
+    <a href="#hashmap">1. HashMap</a>
+    <a href="#pointers">2. Two Pointers</a>
+    <a href="#window">3. Sliding Window</a>
+</nav>
+
+<article>
+
+<div class="intro">
+    <strong>Идея курса</strong>
+    <p>
+        Не запоминать готовые решения, а понимать,
+        как самостоятельно прийти к новому алгоритму.
+    </p>
+    <strong>
+        Проблема → Брутфорс → Лишняя работа →
+        Оптимизация → Границы применимости
+    </strong>
+</div>
+
+<section id="hashmap">
+
+    <h2>1. HashMap</h2>
+
+    <p class="description">
+        Избавляемся от повторного поиска,
+        сохраняя нужную информацию в памяти.
+    </p>
+
+    <a class="lesson" href="lesson_1_hashmaps_interactive_v2.html">
+        <div class="number">1.1</div>
+        <div>
+            <div class="lesson-title">Хеш-мапа с нуля</div>
+            <div class="lesson-description">
+                HashMap, Set, поиск элементов и подсчёт частот
+            </div>
+        </div>
+        <span class="arrow">→</span>
+    </a>
+
+</section>
+
+<section id="pointers">
+
+    <h2>2. Два указателя — Two Pointers</h2>
+
+    <p class="description">
+        Заменяем перебор комбинаций направленным
+        движением указателей.
+    </p>
+
+    <a class="lesson" href="lesson_2a_left_right_v2.html">
+        <div class="number">2.1</div>
+        <div>
+            <div class="lesson-title">Встречные указатели</div>
+            <div class="lesson-description">
+                Left–Right: движение с противоположных концов
+            </div>
+        </div>
+        <span class="arrow">→</span>
+    </a>
+
+    <a class="lesson" href="lesson_2b_fast_slow_v2.html">
+        <div class="number">2.2</div>
+        <div>
+            <div class="lesson-title">Быстрый и медленный указатели</div>
+            <div class="lesson-description">
+                Fast–Slow: чтение, запись и обработка на месте
+            </div>
+        </div>
+        <span class="arrow">→</span>
+    </a>
+
+    <a class="lesson" href="lesson_2c_parallel_two_pointers.html">
+        <div class="number">2.3</div>
+        <div>
+            <div class="lesson-title">Параллельные указатели</div>
+            <div class="lesson-description">
+                Синхронный проход по двум последовательностям
+            </div>
+        </div>
+        <span class="arrow">→</span>
+    </a>
+
+</section>
+
+<section id="window">
+
+    <h2>3. Скользящее окно — Sliding Window</h2>
+
+    <p class="description">
+        Переиспользуем информацию при переходе
+        между соседними участками массива.
+    </p>
+
+    <a class="lesson" href="lesson_3a_fixed_sliding_window.html">
+        <div class="number">3.1</div>
+        <div>
+            <div class="lesson-title">Фиксированное окно</div>
+            <div class="lesson-description">
+                Поддерживаем состояние окна заданного размера
+            </div>
+        </div>
+        <span class="arrow">→</span>
+    </a>
+
+    <a class="lesson" href="lesson_3b1_variable_sliding_window.html">
+        <div class="number">3.2</div>
+        <div>
+            <div class="lesson-title">Максимальное допустимое окно</div>
+            <div class="lesson-description">
+                Расширяем окно и сжимаем, пока оно недопустимо
+            </div>
+        </div>
+        <span class="arrow">→</span>
+    </a>
+
+    <a class="lesson" href="lesson_3b2_minimum_sufficient_window.html">
+        <div class="number">3.3</div>
+        <div>
+            <div class="lesson-title">Минимальное достаточное окно</div>
+            <div class="lesson-description">
+                Сжимаем допустимое окно до границы достаточности
+            </div>
+        </div>
+        <span class="arrow">→</span>
+    </a>
+
+</section>
+
+</article>
+</main>
+
+<footer>
+    © 2026 Максим Иванченко · От проблемы к принципу
+</footer>
+
+</body>
+</html>
